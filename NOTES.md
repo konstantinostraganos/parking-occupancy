@@ -67,3 +67,11 @@ see `notebooks/01_explore_data.ipynb`.
 - Alternative for lighting: mean/std normalisation inside the mask (removes
   brightness and contrast, keeps histogram shape). Which one helps more is
   decided on the validation set, not assumed.
+
+## Empty-lot reference (`reference.py`)
+
+- Per layout (camera + spot layout; ufpr04 has two): per-pixel median of the
+  grey TRAIN images where every spot is labelled free. Median so a passer-by
+  or passing shadow in a few images is ignored.
+- Train images used (subset, seed 42): pucpr 14, ufpr04 (layout A) 7,
+  ufpr04 (layout B) 3, ufpr05 10. Layout B rests on 3 images only.
