@@ -24,6 +24,22 @@ see `notebooks/01_explore_data.ipynb`.
 - No predefined train/val/test split (no sample tags).
 - Fully empty lots exist: 584 (pucpr), 1,310 (ufpr04), 764 (ufpr05) images.
 
+## Working subset (`load_pklot_subset`, seed 42)
+
+- The full download (~4 GB) is too slow for the project's time, and
+  `max_samples=200` returns only pucpr / sunny / 4 days (first rows).
+- Instead: 30 images per (camera x weather) group, spread over up to 10
+  random days per group -> 270 images (~80 MB), 24-25 days per camera.
+  Only the annotation file and these 270 images are downloaded.
+- Split of the subset (make_split, seed 42): train 151 / val 59 / test 60
+  images; 34 / 10 / 16 fully empty lots; spots free/occupied
+  train 4522/3988, val 1375/1958, test 1486/1680.
+- Every weather appears in train, val and test, but two camera x weather
+  cells are empty (pucpr-cloudy in val, pucpr-sunny in test). So results
+  are reported per weather and per camera, not per camera x weather cell.
+- Limitation for the report: 270 of 12,416 images (2.2%); test has 60
+  images, so per-weather numbers have wide uncertainty.
+
 ## Decisions
 
 - Drop spots with status `unknown` and spots with an empty polygon:
