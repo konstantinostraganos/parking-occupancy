@@ -142,3 +142,11 @@ see `notebooks/01_explore_data.ipynb`.
 - Metrics via scikit-learn, occupied = positive class.
 - Validation (chosen rule bg_and_blob): acc 0.940, precision 0.936,
   recall 0.963, F1 0.950; TN 1247, FP 128, FN 72, TP 1886.
+
+## Tried and rejected: eroding the spot mask
+
+- Idea: shrink the mask (3x3 erosion) so parts of neighbouring cars at the
+  polygon edges do not count. Validation accuracy of the best rule
+  (bg_and_blob in all cases): 0 px 0.940, 1 px 0.938, 2 px 0.938, 3 px 0.943.
+- No consistent trend (worse, worse, slightly better) and the best value is
+  picked out of 4 on validation, so the +0.003 is likely noise. Not adopted.
