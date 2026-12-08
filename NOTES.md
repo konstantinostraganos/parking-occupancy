@@ -132,3 +132,13 @@ see `notebooks/01_explore_data.ipynb`.
 - Validation accuracy per rule: bg_diff 0.932, edges 0.805,
   bg_and_edges 0.933, bg_or_edges 0.922, bg_and_blob 0.940
   (bg_diff > 57.7 and blob > 0.043).
+
+## Running the pipeline (`main.py`, `evaluate.py`)
+
+- `python -m parking_occupancy.main`: references (train) -> tune every rule
+  on validation -> keep the best -> results/validation.json. Test untouched.
+- `python -m parking_occupancy.main --test`: additionally evaluates the chosen
+  rule and thresholds ONCE on test -> results/test.json. Nothing is re-tuned.
+- Metrics via scikit-learn, occupied = positive class.
+- Validation (chosen rule bg_and_blob): acc 0.940, precision 0.936,
+  recall 0.963, F1 0.950; TN 1247, FP 128, FN 72, TP 1886.
