@@ -58,8 +58,8 @@ see `notebooks/01_explore_data.ipynb`.
 
 - Grey conversion: cv2.cvtColor (0.299 R + 0.587 G + 0.114 B) instead of the
   course's equal 0.33 weights: same idea, weights follow perceived brightness.
-- Histogram equalisation written by hand with the course steps
-  (histogram -> CDF -> masked CDF -> formula -> lookup table -> lookup[img]).
+- Histogram equalisation written by hand (histogram, CDF, lookup table)
+  so it can use the spot mask; all other steps use cv2 built-ins.
   Check: identical to cv2.equalizeHist on every pixel of 30 subset images
   (no mask) and in `tests/test_preprocess.py`.
 - The manual version takes a spot mask, so M x N = pixels inside the spot;
