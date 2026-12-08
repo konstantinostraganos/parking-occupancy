@@ -33,3 +33,9 @@ def load_slots(path: Path) -> dict[int, np.ndarray]:
     """Read a slot JSON file into {slot_id: polygon} with int32 pixel vertices."""
     payload = json.loads(Path(path).read_text())
     return {s["id"]: np.asarray(s["polygon"], dtype=np.int32) for s in payload["slots"]}
+
+# File: src/parking_occupancy/slots.py (append)
+def load_image_size(path: Path) -> tuple[int, int]:
+    """Return (width, height) of the camera image the slot file was made for."""
+    width, height = json.loads(Path(path).read_text())["image_size"]
+    return width, height
