@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "parking-occupancy"
+version = "0.1.0"
+description = "Classical machine vision for parking occupancy under shadows and poor lighting"
+requires-python = ">=3.10"
+dependencies = [
+    "fiftyone",
+    "opencv-python-headless",
+    "numpy",
+    "scikit-image",
+    "scikit-learn",
+    "pandas",
+    "matplotlib",
+    "pyyaml",
+]
+
+[project.optional-dependencies]
+cnn = ["torch", "torchvision"]
+dev = ["pytest", "ipykernel", "ipywidgets"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
