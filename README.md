@@ -1,0 +1,115 @@
+# Parking Occupancy Detection
+
+Classical machine vision for deciding whether each parking spot in an image
+from a fixed camera is **free** or **occupied**, with a focus on shadows and
+poor lighting. The output is the image with green (free) / red (occupied)
+spot outlines and a free-spot counter.
+
+![Example result](results/visualizations/pucpr_rainy_2012-10-25_17_08_46.jpg)
+
+## Data
+
+[PKLot](https://huggingface.co/datasets/Voxel51/PKLot) (Voxel51 version on
+Hugging Face): 12,416 images (1280x720) from 3 fixed cameras (pucpr, ufpr04,
+ufpr05) in sunny, cloudy and rainy weather. Each spot is a 4-corner polygon
+labelled free, occupied or unknown.
+
+The project uses a **balanced subset of 270 images**: 30 per camera x weather,
+spread over different days (fixed seed). Only these images and the annotation
+file are downloaded (~80 MB instead of ~4 GB).
+
+Images are split **by day, per camera** into train / validation / test
+(151 / 59 / 60 images), because images of the same day are near-duplicates.
+Spots labelled unknown are ignored.
+
+## Method
+
+1. **Spot crop**: the rectangle around each spot polygon plus a mask of the
+   polygon, so neighbouring spots do not count.
+2. **Lighting correction**: histogram equalisation computed only on the
+   pixels inside the spot mask.
+3. **Empty-lot reference**: per camera (and spot layout), the per-pixel
+   median of the training images where every spot is free.
+4. **Features** per spot:
+   - `bg_diff`: mean absolute difference from the reference (equalised).
+   - `edges`: fraction of Canny edge pixels (raw crop).
+   - `blob`: share of the spot covered by the largest connected region of
+     change (difference > 50, erode + dilate 5x5, connected components).
+5. **Decision rule**: thresholds on the features, tuned on the validation set
+   only. The best rule is `bg_diff > 57.7 AND blob > 0.043`.
+
+Design decisions, parameter choices and everything that was tried are in
+[NOTES.md](NOTES.md).
+
+## Results (test set, evaluated once)
+
+| | Accuracy | Precision | Recall | F1 |
+|---|---|---|---|---|
+| **Overall** (3,166 spots) | **0.902** | 0.874 | 0.953 | 0.912 |
+| Sunny | 0.965 | 0.959 | 0.937 | 0.948 |
+| Cloudy | 0.903 | 0.862 | 0.961 | 0.909 |
+| Rainy | 0.883 | 0.875 | 0.947 | 0.910 |
+| pucpr | 0.965 | 0.996 | 0.956 | 0.976 |
+| ufpr04 | 0.957 | 0.969 | 0.923 | 0.946 |
+| ufpr05 | 0.744 | 0.482 | 0.967 | 0.643 |
+
+Occupied is the positive class. Validation accuracy was 0.940.
+
+The drop on ufpr05 comes from a small camera shift on some test days: the
+spot polygons no longer line up with the painted spots, and the difference
+from the reference shows every line and kerb
+(see [reports/figures/ufpr05_failure.png](reports/figures/ufpr05_failure.png)).
+Background subtraction assumes a perfectly fixed camera.
+
+Limitations: 270 of 12,416 images are used, and the test set has 60 images,
+so per-weather numbers are uncertain.
+
+## Setup
+
+Python 3.10+. Create a virtual environment **outside OneDrive / cloud-synced
+folders** and install the project:
+
+```bash
+python -m venv C:\Users\<you>\venvs\parking-occupancy
+C:\Users\<you>\venvs\parking-occupancy\Scripts\activate
+pip install -e ".[dev]"
+```
+
+The first run downloads the subset into FiftyOne's dataset folder
+(`~/fiftyone`), which takes a few minutes.
+
+## How to run
+
+Run from the repository root, in this order:
+
+```bash
+python -m parking_occupancy.main            # tune on validation -> results/validation.json
+python -m parking_occupancy.main --test     # + final test evaluation -> results/test.json
+python -m parking_occupancy.visualize       # result images -> results/visualizations/
+python -m parking_occupancy.figures         # report figures -> reports/figures/
+pytest tests                                # unit tests
+```
+
+All randomness uses seed 42, so every number above is reproduced by these
+commands.
+
+## Structure
+
+```
+src/parking_occupancy/
+  data.py              loading, balanced subset, spot polygons, crops, split by day
+  reference.py         empty-lot reference images
+  methods/
+    preprocess.py      grey conversion, masked histogram equalisation
+    features.py        bg_diff, edges, blob; feature extraction
+    classifier.py      threshold rules and their tuning
+  evaluate.py          accuracy, precision, recall, F1, confusion matrix
+  main.py              end-to-end pipeline
+  visualize.py         coloured spots + free-spot counter
+  figures.py           report figures
+notebooks/01_explore_data.ipynb   dataset exploration
+results/                          metrics (JSON) and result images
+reports/figures/                  report figures
+tests/                            unit tests
+NOTES.md                          design decisions and parameter log
+```
