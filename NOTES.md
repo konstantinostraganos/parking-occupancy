@@ -75,3 +75,15 @@ see `notebooks/01_explore_data.ipynb`.
   or passing shadow in a few images is ignored.
 - Train images used (subset, seed 42): pucpr 14, ufpr04 (layout A) 7,
   ufpr04 (layout B) 3, ufpr05 10. Layout B rests on 3 images only.
+
+## Feature 1: background difference (`methods/features.py`)
+
+- Mean of cv2.absdiff(spot, reference spot) inside the mask. absdiff because
+  uint8 subtraction wraps around (5 - 10 = 251).
+- First look on TRAIN spots (exploratory, not a result; the reference is
+  built from train images, so train is optimistic):
+  raw crops: free median 15.1, occupied median 59.6, best single threshold
+  accuracy 0.875; equalised crops (both spot and reference, with mask):
+  free 25.8, occupied 78.5, best threshold accuracy 0.953.
+  Raw crops have a second bump of free spots at 50-70 that equalisation
+  removes (likely lighting differences from the reference).
