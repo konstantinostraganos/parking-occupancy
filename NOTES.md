@@ -150,3 +150,22 @@ see `notebooks/01_explore_data.ipynb`.
   (bg_and_blob in all cases): 0 px 0.940, 1 px 0.938, 2 px 0.938, 3 px 0.943.
 - No consistent trend (worse, worse, slightly better) and the best value is
   picked out of 4 on validation, so the +0.003 is likely noise. Not adopted.
+
+## FINAL TEST RESULT (method locked before running; run once)
+
+`python -m parking_occupancy.main --test` -> results/test.json.
+Rule bg_and_blob (bg_diff > 57.7 AND blob > 0.043), thresholds from validation.
+
+- Overall (3,166 spots): acc 0.902, precision 0.874, recall 0.953, F1 0.912;
+  TN 1256, FP 230, FN 79, TP 1601. (Validation was 0.940.)
+- By weather: sunny 0.965 (370 spots), cloudy 0.903 (1,584), rainy 0.883 (1,212).
+- By camera: pucpr 0.965, ufpr04 0.957, ufpr05 0.744 (precision 0.482:
+  218 of the 230 false alarms).
+- ufpr05 failure analysis (after the test, no change to the method):
+  the false alarms come from 13-14 April 2013 (mostly empty lot, early
+  morning, rain/cloud). The absolute difference with the reference shows
+  the outlines of all painted lines and trees, i.e. a small camera
+  misalignment between the reference days and these days. Background
+  subtraction assumes a perfectly fixed camera; equalisation does not fix
+  geometric shifts. Main limitation for the Discussion.
+- Without ufpr05, the method is at 0.96 on both other cameras.
