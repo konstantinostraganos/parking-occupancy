@@ -1,5 +1,5 @@
 """Dataset loading for PKLot (Voxel51 version on Hugging Face)."""
-
+import pandas as pd
 import fiftyone as fo
 from fiftyone.utils.huggingface import load_from_hub
 
@@ -26,3 +26,32 @@ def load_pklot(name: str = "pklot", max_samples: int | None = None) -> fo.Datase
         persistent=True,
         max_samples=max_samples,
     )
+
+
+def build_image_table(dataset: fo.Dataset) -> pd.DataFrame:
+    """Return one row per image with the fields needed for exploration and splitting."""
+    # values() reads each field in a single database query, which is far faster
+    # than iterating over 12k samples one by one.
+    return pd.DataFrame(
+        {
+            "filepath": dataset.values("filepath"),
+            "source": dataset.values("source"),
+            "weather": dataset.values("weather.label"),
+            "date": pd.to_datetime(dataset.values("date")),
+            "timestamp": pd.to_datetime(dataset.values("parking_timestamp")),
+        }
+    )
+
+def build_slot_table(dataset: fo.Dataset) -> pd.DataFrame:
+    """Return one row per (image, slot) with the slot status and image context."""
+    images = build_image_table(dataset)
+    statuses = dataset.values("parking_spaces.polylines.occupancy_status")
+    slot_ids = dataset.values("parking_spaces.polylines.space_id")
+
+    # Repeat each image row once per slot so slot attributes can sit alongside
+    # weather and time, which is what the split and the evaluation group by.
+    counts = [len(s) for s in statuses]
+    slots = images.loc[images.index.repeat(counts)].reset_index(drop=True)
+    slots["slot_id"] = [sid for image_ids in slot_ids for sid in image_ids]
+    slots["status"] = [st for image_statuses in statuses for st in image_statuses]
+    return slots
