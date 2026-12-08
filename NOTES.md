@@ -182,3 +182,12 @@ Rule bg_and_blob (bg_diff > 57.7 AND blob > 0.043), thresholds from validation.
 - The ufpr05 2013-04-13 image confirms the camera shift: the annotated
   polygons no longer line up with the painted spot lines, so each "spot"
   includes lines and kerbs that are not at the same place in the reference.
+
+## Report figures (`figures.py` -> reports/figures/)
+
+`python -m parking_occupancy.figures` (after `main --test`; reads thresholds
+and results from results/, re-tunes nothing):
+dataset_example, crops_and_masks, references, lighting_equalisation,
+feature_distributions (validation, with thresholds), blob_steps,
+error_examples (validation), ufpr05_failure, results (test confusion matrix
++ accuracy by weather/camera, validation vs test).
