@@ -15,12 +15,14 @@ ufpr05) in sunny, cloudy and rainy weather. Each spot is a 4-corner polygon
 labelled free, occupied or unknown.
 
 The project uses a **balanced subset of 270 images**: 30 per camera x weather,
-spread over different days (fixed seed). Only these images and the annotation
-file are downloaded (~80 MB instead of ~4 GB).
+spread over different days (fixed seed). Only these images (~80 MB) and the
+annotation file (~270 MB) are downloaded, instead of the full ~4 GB.
 
 Images are split **by day, per camera** into train / validation / test
 (151 / 59 / 60 images), because images of the same day are near-duplicates.
-Spots labelled unknown are ignored.
+Spots labelled unknown are ignored. The list of the 270 images with camera,
+weather, date and split is in
+[results/subset_images.csv](results/subset_images.csv).
 
 ## Method
 
@@ -66,24 +68,32 @@ so per-weather numbers are uncertain.
 
 ## Setup
 
-Python 3.10+. Create a virtual environment **outside OneDrive / cloud-synced
-folders** and install the project:
+Python 3.10+. No data needs to be downloaded by hand.
 
 ```bash
-python -m venv C:\Users\<you>\venvs\parking-occupancy
-C:\Users\<you>\venvs\parking-occupancy\Scripts\activate
+git clone https://github.com/konstantinostraganos/parking-occupancy.git
+cd parking-occupancy
+git checkout classical-pipeline
+
+python -m venv .venv
+.venv\Scripts\activate          # macOS/Linux: source .venv/bin/activate
 pip install -e ".[dev]"
 ```
 
-The first run downloads the subset into FiftyOne's dataset folder
-(`~/fiftyone`), which takes a few minutes.
+The first run of any command below downloads the subset (~350 MB) from
+Hugging Face into `~/fiftyone`; this takes a few minutes and needs an
+internet connection. Later runs use the local copy.
+
+To only look at the results, nothing needs to be run: metrics are in
+`results/*.json`, result images in `results/visualizations/` and report
+figures in `reports/figures/`.
 
 ## How to run
 
 Run from the repository root, in this order:
 
 ```bash
-python -m parking_occupancy.main            # tune on validation -> results/validation.json
+python -m parking_occupancy.main            # tune on validation -> results/validation.json, subset_images.csv
 python -m parking_occupancy.main --test     # + final test evaluation -> results/test.json
 python -m parking_occupancy.visualize       # result images -> results/visualizations/
 python -m parking_occupancy.figures         # report figures -> reports/figures/
