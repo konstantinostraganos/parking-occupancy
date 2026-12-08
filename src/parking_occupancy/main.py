@@ -7,6 +7,7 @@ Results are saved as JSON in results/.
 """
 
 import argparse
+import csv
 import json
 import os
 
@@ -26,6 +27,27 @@ def save_json(data, name):
         json.dump(data, f, indent=2)
 
 
+def save_image_list(ds, split):
+    """results/subset_images.csv: one row per image with its split and labels."""
+    part_of = {sample_id: part for part, ids in split.items() for sample_id in ids}
+    os.makedirs(RESULTS_DIR, exist_ok=True)
+    with open(os.path.join(RESULTS_DIR, "subset_images.csv"), "w", newline="") as f:
+        writer = csv.writer(f)
+        writer.writerow(["image", "camera", "weather", "date", "split", "n_free", "n_occupied", "n_unknown"])
+        for sample in ds.sort_by("filepath"):
+            statuses = [p.occupancy_status for p in sample.parking_spaces.polylines]
+            writer.writerow([
+                os.path.basename(sample.filepath),
+                sample.source,
+                sample.weather.label,
+                sample.date.isoformat(),
+                part_of[sample.id],
+                statuses.count("not occupied"),
+                statuses.count("occupied"),
+                statuses.count("unknown"),
+            ])
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--test", action="store_true", help="also evaluate on the test set")
@@ -34,6 +56,7 @@ def main():
     ds = load_pklot_subset(seed=SEED)
     split = make_split(ds, seed=SEED)
     print({part: len(ids) for part, ids in split.items()}, "images (train/val/test)")
+    save_image_list(ds, split)
 
     # Empty-lot references from training images only.
     references, counts = build_references(ds.select(split["train"]))
