@@ -9,6 +9,7 @@ description = "Classical machine vision for parking occupancy under shadows and 
 requires-python = ">=3.10"
 dependencies = [
     "fiftyone",
+    "huggingface_hub",
     "opencv-python-headless",
     "numpy",
     "scikit-image",
