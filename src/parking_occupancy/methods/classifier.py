@@ -1,5 +1,7 @@
 """Threshold decision rules on the spot features (tuned on validation only)."""
 
+import itertools
+
 import numpy as np
 
 from parking_occupancy.methods.features import FEATURE_NAMES
@@ -7,28 +9,31 @@ from parking_occupancy.methods.features import FEATURE_NAMES
 # Candidate thresholds: the 1st..99th percentiles of each feature.
 PERCENTILES = np.arange(1, 100)
 
-RULES = ["bg_diff", "edges", "and", "or"]
+# Rule name -> (features used, how they combine). A spot is occupied when
+# its features are above their thresholds: all of them ("and") or any ("or").
+RULES = {
+    "bg_diff": (["bg_diff"], "and"),
+    "edges": (["edges"], "and"),
+    "bg_and_edges": (["bg_diff", "edges"], "and"),
+    "bg_or_edges": (["bg_diff", "edges"], "or"),
+    "bg_and_blob": (["bg_diff", "blob"], "and"),
+}
 
 
 def predict(X, rule, thresholds):
     """Occupied (1) / free (0) for every spot.
 
     Args:
-        X: (n, 2) features, columns FEATURE_NAMES.
-        rule: "bg_diff" or "edges" (one feature), "and" (both above their
-            threshold) or "or" (at least one above).
-        thresholds: {"bg_diff": t1, "edges": t2}.
+        X: (n, n_features) features, columns FEATURE_NAMES.
+        rule: a key of RULES.
+        thresholds: {feature name: threshold} for the rule's features.
     """
-    bg_high = X[:, FEATURE_NAMES.index("bg_diff")] > thresholds["bg_diff"]
-    edges_high = X[:, FEATURE_NAMES.index("edges")] > thresholds["edges"]
-    if rule == "bg_diff":
-        occupied = bg_high
-    elif rule == "edges":
-        occupied = edges_high
-    elif rule == "and":
-        occupied = bg_high & edges_high
+    features, combine = RULES[rule]
+    above = [X[:, FEATURE_NAMES.index(f)] > thresholds[f] for f in features]
+    if combine == "and":
+        occupied = np.logical_and.reduce(above)
     else:
-        occupied = bg_high | edges_high
+        occupied = np.logical_or.reduce(above)
     return occupied.astype(int)
 
 
@@ -45,19 +50,13 @@ def tune(X, y, rule):
     Returns:
         (thresholds, accuracy) of the best combination.
     """
-    bg_candidates = np.percentile(X[:, 0], PERCENTILES)
-    edge_candidates = np.percentile(X[:, 1], PERCENTILES)
-    # A one-feature rule ignores the other threshold: no need to search it.
-    if rule == "bg_diff":
-        edge_candidates = [0.0]
-    if rule == "edges":
-        bg_candidates = [0.0]
+    features, _ = RULES[rule]
+    candidates = [np.percentile(X[:, FEATURE_NAMES.index(f)], PERCENTILES) for f in features]
 
     best_thresholds, best_acc = None, -1.0
-    for t1 in bg_candidates:
-        for t2 in edge_candidates:
-            thresholds = {"bg_diff": float(t1), "edges": float(t2)}
-            acc = accuracy(y, predict(X, rule, thresholds))
-            if acc > best_acc:
-                best_thresholds, best_acc = thresholds, acc
+    for values in itertools.product(*candidates):
+        thresholds = {f: float(v) for f, v in zip(features, values)}
+        acc = accuracy(y, predict(X, rule, thresholds))
+        if acc > best_acc:
+            best_thresholds, best_acc = thresholds, acc
     return best_thresholds, best_acc

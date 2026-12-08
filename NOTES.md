@@ -115,3 +115,20 @@ see `notebooks/01_explore_data.ipynb`.
   spot polygon; missed cars = dark cars on dark asphalt and cars just below
   the threshold (bg_diff 51-58).
 - These numbers come from an exploratory script; main.py will reproduce them.
+
+## Feature 3: blob (`methods/features.py`)
+
+- Equalised spot vs equalised reference: absdiff -> pixels with diff > 50
+  -> erode then dilate (5x5) -> connected components (8-connectivity) ->
+  area of the largest region / spot area.
+- Settings tried on validation (AND with bg_diff): t30/k3 0.932, t50/k3 0.934,
+  t70/k3 0.933, Otsu/k3 0.935, t50/k5 0.940 (chosen). Alone, Otsu is worst
+  (0.856): it always finds a split, even in an empty spot with only noise.
+- bg_diff AND blob vs bg_diff alone (validation): errors 229 -> 200
+  (41 fixed, 12 newly wrong; McNemar p < 0.001, but the fixes come from 9 of
+  59 images, so spots are not independent). Gains: cloudy 0.878 -> 0.903,
+  rainy 0.929 -> 0.941, ufpr05 0.889 -> 0.922; sunny unchanged.
+  Slightly optimistic: the setting was chosen on validation.
+- Validation accuracy per rule: bg_diff 0.932, edges 0.805,
+  bg_and_edges 0.933, bg_or_edges 0.922, bg_and_blob 0.940
+  (bg_diff > 57.7 and blob > 0.043).
