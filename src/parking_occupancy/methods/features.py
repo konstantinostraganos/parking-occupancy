@@ -16,3 +16,20 @@ def background_difference(spot, reference_spot, mask):
     # absdiff, not spot - reference: in uint8, 5 - 10 would wrap to 251.
     diff = cv2.absdiff(spot, reference_spot)
     return float(diff[mask > 0].mean())
+
+
+def edge_density(spot, mask, low=100, high=200):
+    """Fraction of spot pixels that are Canny edges.
+
+    A car has many edges (windows, lights, outline); empty asphalt has few.
+
+    Args:
+        spot: grey crop, uint8.
+        mask: uint8 spot mask, 255 inside.
+        low, high: Canny hysteresis thresholds on the gradient magnitude.
+
+    Returns:
+        float in [0, 1].
+    """
+    edges = cv2.Canny(spot, low, high)
+    return float((edges[mask > 0] > 0).mean())

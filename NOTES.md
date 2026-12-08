@@ -87,3 +87,14 @@ see `notebooks/01_explore_data.ipynb`.
   free 25.8, occupied 78.5, best threshold accuracy 0.953.
   Raw crops have a second bump of free spots at 50-70 that equalisation
   removes (likely lighting differences from the reference).
+
+## Feature 2: edge density (`methods/features.py`)
+
+- Fraction of mask pixels that are cv2.Canny edges (thresholds 100/200 to
+  start; may be tuned on validation). Needs no reference image.
+- First look on TRAIN spots (exploratory, not a result):
+  raw crops: free median 0.053, occupied median 0.143, best single threshold
+  accuracy 0.804; 11% of free spots have no edges at all.
+  Equalised crops: free 0.250 vs occupied 0.211, accuracy 0.531 (useless):
+  equalisation stretches the small asphalt variations of empty spots into
+  strong false edges. Decision: edge density on raw (not equalised) crops.
