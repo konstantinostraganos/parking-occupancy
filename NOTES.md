@@ -169,3 +169,16 @@ Rule bg_and_blob (bg_diff > 57.7 AND blob > 0.043), thresholds from validation.
   subtraction assumes a perfectly fixed camera; equalisation does not fix
   geometric shifts. Main limitation for the Discussion.
 - Without ufpr05, the method is at 0.96 on both other cameras.
+
+## Visualisation (`visualize.py`)
+
+- `python -m parking_occupancy.visualize`: first test image of each camera x
+  weather (8; pucpr-sunny has no test image) -> results/visualizations/.
+  Green = predicted free, red = predicted occupied, extra yellow outline =
+  wrong prediction, "Free: X / N" counter top-left.
+- Errors per image: pucpr cloudy 2/100, pucpr rainy 3/100, ufpr04 sunny 1/28,
+  ufpr04 cloudy 3/28, ufpr04 rainy 4/28, ufpr05 sunny 2/40,
+  ufpr05 cloudy (2013-04-14) 15/40, ufpr05 rainy (2013-04-13) 23/40.
+- The ufpr05 2013-04-13 image confirms the camera shift: the annotated
+  polygons no longer line up with the painted spot lines, so each "spot"
+  includes lines and kerbs that are not at the same place in the reference.
