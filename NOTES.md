@@ -98,3 +98,20 @@ see `notebooks/01_explore_data.ipynb`.
   Equalised crops: free 0.250 vs occupied 0.211, accuracy 0.531 (useless):
   equalisation stretches the small asphalt variations of empty spots into
   strong false edges. Decision: edge density on raw (not equalised) crops.
+
+## Decision rule (`methods/classifier.py`), first validation run
+
+- Rules: bg_diff only, edges only, AND (both above threshold), OR (either).
+  Thresholds: grid over the 1st..99th percentiles of each feature, chosen by
+  accuracy on VALIDATION (3,333 spots: 1,375 free / 1,958 occupied).
+- Validation accuracy: bg_diff 0.932 (t=57.7), edges 0.805 (t=0.093),
+  AND 0.933, OR 0.922. Combining adds almost nothing (AND edge threshold
+  0.013 barely filters anything).
+- Best (AND): 161 false alarms (free -> occupied), 62 missed cars.
+  By weather: cloudy 0.878, rainy 0.930, sunny 0.950.
+  By camera: pucpr 0.963, ufpr04 0.887, ufpr05 0.890.
+- Error look (validation galleries): false alarms = wet/dark asphalt in rain,
+  dappled tree shadows (ufpr04), and parts of neighbouring cars inside the
+  spot polygon; missed cars = dark cars on dark asphalt and cars just below
+  the threshold (bg_diff 51-58).
+- These numbers come from an exploratory script; main.py will reproduce them.
