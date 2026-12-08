@@ -8,3 +8,4 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 SLOTS_DIR = PROJECT_ROOT / "slots"
 DATA_DIR = PROJECT_ROOT / "data"
 RESULTS_DIR = PROJECT_ROOT / "results"
+SPLITS_DIR = PROJECT_ROOT / "splits"
