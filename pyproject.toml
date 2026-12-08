@@ -12,6 +12,7 @@ dependencies = [
     "huggingface_hub",
     "opencv-python-headless",
     "numpy",
+    "scipy",
     "scikit-image",
     "scikit-learn",
     "pandas",
