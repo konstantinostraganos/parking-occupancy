@@ -123,9 +123,3 @@ reports/figures/                  report figures
 tests/                            unit tests
 NOTES.md                          design decisions and parameter log
 ```
-
-## Authors
-
-- [@konstantinostraganos](https://github.com/konstantinostraganos)
-- [@elpapageorg99](https://github.com/elpapageorg99)
-- Dimitris Bechrakis ([@dbechrakis](https://github.com/dbechrakis)): method
