@@ -90,7 +90,7 @@ Python 3.10+. No data needs to be downloaded by hand.
 ```bash
 git clone https://github.com/konstantinostraganos/parking-occupancy.git
 cd parking-occupancy
-git checkout classical-pipeline
+git checkout cnn-comparison
 
 python -m venv .venv
 .venv\Scripts\activate          # macOS/Linux: source .venv/bin/activate
