@@ -113,10 +113,13 @@ src/parking_occupancy/
     preprocess.py      grey conversion, masked histogram equalisation
     features.py        bg_diff, edges, blob; feature extraction
     classifier.py      threshold rules and their tuning
+    cnn.py             frozen ResNet18 feature extractor
   evaluate.py          accuracy, precision, recall, F1, confusion matrix
   main.py              end-to-end pipeline
   visualize.py         coloured spots + free-spot counter
   figures.py           report figures
+  cnn_main.py          CNN comparison: features, logistic regression, evaluation
+  compare.py           classical vs CNN figure
 notebooks/01_explore_data.ipynb   dataset exploration
 results/                          metrics (JSON) and result images
 reports/figures/                  report figures
