@@ -66,6 +66,23 @@ Background subtraction assumes a perfectly fixed camera.
 Limitations: 270 of 12,416 images are used, and the test set has 60 images,
 so per-weather numbers are uncertain.
 
+## Comparison with a pretrained CNN
+
+As a comparison, a frozen ResNet18 (ImageNet weights, not trained here) turns
+each spot crop into 512 features, and a logistic regression on the training
+spots decides free or occupied (C chosen on validation, test used once).
+Same subset, split and 3,166 test spots as the classical rule.
+
+| | Classical (`bg_diff AND blob`) | CNN (ResNet18 + logistic regression) |
+|---|---|---|
+| Test accuracy | 0.902 | **0.996** |
+| Errors | 309 | 12 |
+| ufpr05 | 0.744 | 0.997 |
+
+The CNN does not use an empty-lot reference, so the ufpr05 camera shift does
+not affect it. It needs labelled training spots and its decisions are harder
+to explain. See [reports/figures/comparison.png](reports/figures/comparison.png).
+
 ## Setup
 
 Python 3.10+. No data needs to be downloaded by hand.
@@ -79,6 +96,10 @@ python -m venv .venv
 .venv\Scripts\activate          # macOS/Linux: source .venv/bin/activate
 pip install -e ".[dev]"
 ```
+
+For the CNN comparison, also install PyTorch:
+
+    pip install -e ".[cnn,dev]"
 
 The first run of any command below downloads the subset (~350 MB) from
 Hugging Face into `~/fiftyone`; this takes a few minutes and needs an
@@ -97,6 +118,8 @@ python -m parking_occupancy.main            # tune on validation -> results/vali
 python -m parking_occupancy.main --test     # + final test evaluation -> results/test.json
 python -m parking_occupancy.visualize       # result images -> results/visualizations/
 python -m parking_occupancy.figures         # report figures -> reports/figures/
+python -m parking_occupancy.cnn_main --test # CNN comparison -> results/cnn_test.json
+python -m parking_occupancy.compare         # classical vs CNN figure -> reports/figures/comparison.png
 pytest tests                                # unit tests
 ```
 
